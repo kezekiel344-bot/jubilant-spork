@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Friendship Letter — Magical</title>
+<style>
+    :root{
+        --accent1:#8a2be2;
+        --accent2:#6a5acd;
+        --glow:#a98cff;
+        --card:#ffffffee;
+        --text:#2b2b2b;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+        margin:0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: radial-gradient(ellipse at bottom, #05021a 0%, #0c0b1f 40%, #0b0520 100%);
+        color:var(--text);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+        overflow:hidden;
+    }
+
+    /* starfield */
+    .stars, .stars2, .stars3{
+        position:fixed;
+        inset:0;
+        background-repeat:repeat;
+        pointer-events:none;
+        z-index:0;
+    }
+    .stars{
+        background-image: radial-gradient(#ffffff 0.8px, transparent 0.9px);
+        background-size: 40px 40px;
+        opacity:0.5;
+        transform: translateZ(0);
+        filter: blur(0.3px);
+    }
+    .stars2{
+        background-image: radial-gradient(#fff5 0.9px, transparent 1px);
+        background-size: 80px 80px;
+        opacity:0.35;
+        animation: drift 60s linear infinite;
+    }
+    .stars3{
+        background-image: radial-gradient(#fff2 0.7px, transparent 0.9px);
+        background-size:120px 120px;
+        opacity:0.25;
+        animation: drift 100s linear infinite reverse;
+    }
+    @keyframes drift { from{ transform: translateY(0)} to{ transform: translateY(-200px)} }
+
+    /* container */
+    .container{
+        width:100%;
+        max-width:880px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+        border-radius:16px;
+        box-shadow: 0 10px 40px rgba(6,4,20,0.7), inset 0 1px 0 rgba(255,255,255,0.03);
+        padding:28px;
+        backdrop-filter: blur(6px);
+        position:relative;
+        z-index:2;
+        border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    header{
+        text-align:center;
+        margin-bottom:18px;
+    }
+    header h1{
+        color:var(--glow);
+        margin:0;
+        font-size:1.9rem;
+        letter-spacing:0.6px;
+        text-shadow: 0 0 14px rgba(169,140,255,0.25);
+    }
+    header p{color:#bdb7ff; margin-top:6px}
+
+    .cols{
+        display:flex;
+        gap:18px;
+        align-items:flex-start;
+        flex-wrap:wrap;
+    }
+
+    .card{
+        flex:1 1 320px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+        border-radius:12px;
+        padding:18px;
+        border:1px solid rgba(255,255,255,0.03);
+    }
+
+    label{display:block; font-weight:600; font-size:0.95rem; color:#d8cffc; margin-bottom:6px}
+    input[type="text"], input[type="tel"], select{
+        width:100%;
+        padding:10px 12px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,0.06);
+        background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.01));
+        color:#fff;
+        outline:none;
+    }
+    input::placeholder{ color: #bdb7ff; opacity:0.7 }
+
+    .small {
+        display:flex;
+        gap:8px;
+        align-items:center;
+        margin-top:8px;
+    }
+
+    .btn{
+        background: linear-gradient(90deg,var(--accent1),var(--accent2));
+        color:white;
+        border:none;
+        padding:10px 14px;
+        border-radius:999px;
+        cursor:pointer;
+        font-weight:700;
+        box-shadow: 0 8px 24px rgba(106,90,205,0.18);
+    }
+
+    .generate-row{
+        display:flex;
+        gap:8px;
+        margin-top:12px;
+        align-items:center;
+    }
+
+    .link-output{
+        margin-top:14px;
+        background: rgba(255,255,255,0.02);
+        padding:10px;
+        border-radius:10px;
+        border:1px dashed rgba(255,255,255,0.03);
+        color:#dcd6ff;
+        font-size:0.92rem;
+        word-break:break-all;
+    }
+
+    .letter-area{
+        display:none;
+        flex:1 1 420px;
+        text-align:left;
+    }
+
+    .letter-title{
+        color:var(--glow);
+        font-size:1.4rem;
+        margin-bottom:8px;
+        text-shadow: 0 0 8px rgba(169,140,255,0.12);
+    }
+    .letter-content{
+        background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        padding:18px;
+        border-radius:12px;
+        min-height:180px;
+        color:#eee;
+        font-size:1rem;
+        line-height:1.6;
+        border-left:4px solid rgba(169,140,255,0.25);
+        position:relative;
+        overflow:auto;
+    }
+
+    .controls{
+        margin-top:12px;
+        display:flex;
+        gap:8px;
+    }
+
+    footer{
+        margin-top:14px;
+        color:#bfb7ff;
+        font-weight:600;
+        text-align:center;
+        font-size:0.9rem;
+    }
+
+    /* glowing reply button */
+    .reply-btn {
+        background: linear-gradient(90deg,#00c853,#00796b);
+        color:white;
+        border:none;
+        padding:10px 14px;
+        border-radius:999px;
+        font-weight:800;
+        box-shadow: 0 10px 30px rgba(0,200,83,0.18);
+        cursor:pointer;
+    }
+
+    /* sparkle cursor trail */
+    .sparkle {
+        position:fixed;
+        width:10px;
+        height:10px;
+        border-radius:50%;
+        pointer-events:none;
+        z-index:3;
+        mix-blend-mode: screen;
+        transform: translate(-50%, -50%) scale(1);
+        opacity:0.9;
+        box-shadow: 0 0 8px rgba(169,140,255,0.9), 0 0 18px rgba(106,90,205,0.6);
+        animation: sparkleFade 800ms linear forwards;
+    }
+    @keyframes sparkleFade {
+        0% { opacity:1; transform: translate(-50%, -50%) scale(1.2) }
+        100% { opacity:0; transform: translate(-50%, -50%) scale(0.2) }
+    }
+
+    /* responsive */
+    @media (max-width:760px){
+        .cols { flex-direction:column; }
+        .letter-area{ order:-1 }
+    }
+</style>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="stars2"></div>
+    <div class="stars3"></div>
+
+    <div class="container" role="main" aria-label="Friendship Letter Generator">
+        <header>
+            <h1>Friendship Letter — Magical Mode</h1>
+            <p>Make a warm, glowing message for a friend. Share link → they open → reply on WhatsApp.</p>
+        </header>
+
+        <div class="cols">
+            <!-- inputs -->
+            <div class="card" aria-hidden="false">
+                <label for="senderName">Your Name</label>
+                <input id="senderName" type="text" placeholder="e.g. Ezekiel" />
+
+                <label for="receiverName" style="margin-top:10px">Friend's Name</label>
+                <input id="receiverName" type="text" placeholder="e.g. Katrina" />
+
+                <label for="whatsappNumber" style="margin-top:10px">Your WhatsApp Number (for replies)</label>
+                <input id="whatsappNumber" type="tel" placeholder="e.g. +254712345678 (include country code)" />
+
+                <div class="small" style="margin-top:10px">
+                    <input id="themeSelect" type="hidden" value="magical" />
+                    <small style="color:#cfc6ff">Tip: include country code so WhatsApp replies open correctly.</small>
+                </div>
+
+                <div class="generate-row">
+                    <button id="generateBtn" class="btn">Generate Link</button>
+                    <button id="previewBtn" class="btn" style="background:linear-gradient(90deg,#4a148c,#7e57c2)">Preview (local)</button>
+                </div>
+
+                <div class="link-output" id="linkOutput" style="display:none; margin-top:12px;">
+                    <div><strong>Shareable link:</strong></div>
+                    <div id="linkText" style="margin-top:8px;"></div>
+                    <div style="margin-top:8px; display:flex; gap:8px;">
+                        <button id="copyBtn" class="btn" style="background:linear-gradient(90deg,#00bcd4,#0097a7)">Copy Link</button>
+                        <button id="openLinkBtn" class="btn" style="background:linear-gradient(90deg,#ffb74d,#ff8a65)">Open Link</button>
+                        <button id="shareWhatsappBtn" class="btn" style="background:linear-gradient(90deg,#25D366,#128C7E)">Share on WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- letter preview / final -->
+            <div class="card letter-area" id="letterArea">
+                <div class="letter-title" id="letterTitle">From — to —</div>
+                <div class="letter-content" id="letterContent"><em style="color:#ddd">Generated letter will appear here.</em></div>
+
+                <div class="controls" style="margin-top:12px;">
+                    <button id="backBtn" class="btn" style="background:linear-gradient(90deg,#9e69ff,#7a4fff)">Create Another</button>
+                    <button id="replyBtn" class="reply-btn" style="display:none">💬 Reply on WhatsApp</button>
+                    <button id="toggleAudio" class="btn" style="background:linear-gradient(90deg,#78909c,#546e7a)">🔇</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Made with ✨ by Everyone — share kindness
+        </footer>
+    </div>
+
+    <!-- ambient audio -->
+    <audio id="ambientAudio" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-sunrise-1152.mp3" type="audio/mpeg">
+    </audio>
+
+<script>
+/* -------------------------
+   Helper / UX functions
+   ------------------------- */
+function sanitizeTextForHTML(s){
+    // simple sanitizer for innerText usage later
+    const tmp = document.createElement('div');
+    tmp.textContent = s;
+    return tmp.innerHTML;
+}
+
+// remove everything except digits for wa.me
+function normalizeWhatsAppNumber(raw){
+    if(!raw) return "";
+    // keep leading + then digits, then remove plus for wa.me
+    const digits = raw.replace(/\D+/g,''); // only digits
+    return digits; // country code should be included by user
+}
+
+/* -------------------------
+   Friendship message generator
+   ------------------------- */
+function generateFriendMessage(sender, receiver){
+    // friendly, non-romantic phrases
+    const phrases = [
+        `${receiver}, you bring light into ordinary days — thank you for being you.`,
+        `Hey ${receiver}, I always appreciate your laugh and how you lift everyone's mood.`,
+        `${receiver}, your kindness matters. I’m grateful to call you a friend.`,
+        `Every adventure with you is a memory I keep smiling about, ${receiver}.`,
+        `You have this calm energy that makes hard days easier — thank you, ${receiver}.`,
+        `${receiver}, you’re someone I can always count on. That means the world.`,
+        `Just a note to say: thank you for listening, for laughing, and for being amazing, ${receiver}.`,
+        `When I think of good friends, your name is at the top, ${receiver}.`
+    ];
+
+    // build a letter ~55-85 words by picking random lines
+    const targetWords = 70;
+    let result = `Dear ${receiver},\n\n`;
+    let words = 0;
+    while(words < targetWords){
+        const p = phrases[Math.floor(Math.random()*phrases.length)];
+        result += p + "\n\n";
+        words += p.split(/\s+/).length;
+    }
+    result += `Warmly,\n${sender}`;
+    return result;
+}
+
+/* -------------------------
+   Typewriter effect
+   ------------------------- */
+function typewriterText(element, text, speed=22, callback){
+    element.innerHTML = ""; // clear
+    let i = 0;
+    const span = document.createElement('div');
+    span.style.whiteSpace = "pre-wrap";
+    element.appendChild(span);
+    const timer = setInterval(()=>{
+        if(i < text.length){
+            span.textContent = text.slice(0, i+1);
+            i++;
+        } else {
+            clearInterval(timer);
+            if(callback) callback();
+        }
+    }, speed);
+}
+
+/* -------------------------
+   Sparkle trail
+   ------------------------- */
+document.addEventListener('mousemove', function(e){
+    const sparkle = document.createElement('div');
+    sparkle.className = 'sparkle';
+    const size = Math.random()*8 + 6;
+    sparkle.style.width = size + 'px';
+    sparkle.style.height = size + 'px';
+    sparkle.style.left = (e.clientX + (Math.random()*10-5)) + 'px';
+    sparkle.style.top = (e.clientY + (Math.random()*10-5)) + 'px';
+    sparkle.style.background = `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(169,140,255,0.35))`;
+    document.body.appendChild(sparkle);
+    setTimeout(()=> sparkle.remove(), 900);
+});
+
+/* -------------------------
+   Main UI wiring
+   ------------------------- */
+const senderEl = document.getElementById('senderName');
+const receiverEl = document.getElementById('receiverName');
+const numberEl = document.getElementById('whatsappNumber');
+
+const generateBtn = document.getElementById('generateBtn');
+const previewBtn = document.getElementById('previewBtn');
+const copyBtn = document.getElementById('copyBtn');
+const openLinkBtn = document.getElementById('openLinkBtn');
+const shareWhatsappBtn = document.getElementById('shareWhatsappBtn');
+
+const linkOutput = document.getElementById('linkOutput');
+const linkText = document.getElementById('linkText');
+
+const letterArea = document.getElementById('letterArea');
+const letterTitle = document.getElementById('letterTitle');
+const letterContent = document.getElementById('letterContent');
+
+const backBtn = document.getElementById('backBtn');
+const replyBtn = document.getElementById('replyBtn');
+const toggleAudioBtn = document.getElementById('toggleAudio');
+
+const ambientAudio = document.getElementById('ambientAudio');
+let audioPlaying = false;
+
+function buildShareLink(from, to, number){
+    const base = window.location.href.split('?')[0];
+    const params = new URLSearchParams();
+    params.set('from', from);
+    params.set('to', to);
+    if(number) params.set('num', number);
+    return `${base}?${params.toString()}`;
+}
+
+generateBtn.addEventListener('click', ()=>{
+    const from = (senderEl.value || "").trim();
+    const to = (receiverEl.value || "").trim();
+    const rawNumber = (numberEl.value || "").trim();
+
+    if(!from || !to){
+        alert("Please fill in both Your Name and Friend's Name.");
+        return;
+    }
+
+    const normalized = normalizeWhatsAppNumber(rawNumber);
+    const link = buildShareLink(encodeURIComponent(from), encodeURIComponent(to), normalized ? encodeURIComponent(normalized) : '');
+
+    linkText.textContent = link;
+    linkOutput.style.display = 'block';
+});
+
+copyBtn.addEventListener('click', ()=>{
+    const txt = linkText.textContent;
+    if(!txt) return;
+    navigator.clipboard?.writeText(txt).then(()=>{
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(()=> copyBtn.textContent = 'Copy Link', 1400);
+    }).catch(()=> alert('Copy failed — select and copy manually.'));
+});
+
+openLinkBtn.addEventListener('click', ()=>{
+    const txt = linkText.textContent;
+    if(txt) window.open(txt,'_blank');
+});
+
+shareWhatsappBtn.addEventListener('click', ()=>{
+    const txt = linkText.textContent;
+    if(!txt) return alert('Generate a link first.');
+    // prefill a share message
+    const share = encodeURIComponent(`Hey! I made you a little message: ${txt}`);
+    window.open(`https://wa.me/?text=${share}`, '_blank');
+});
+
+/* Preview local (generate and show without reloading) */
+previewBtn.addEventListener('click', ()=>{
+    const from = (senderEl.value || "").trim();
+    const to = (receiverEl.value || "").trim();
+    const rawNumber = (numberEl.value || "").trim();
+    if(!from || !to){
+        alert("Please fill in both Your Name and Friend's Name to preview.");
+        return;
+    }
+    showLetterPage(from, to, normalizeWhatsAppNumber(rawNumber));
+});
+
+/* Back button simply hides letter area so user can edit again */
+backBtn.addEventListener('click', ()=>{
+    letterArea.style.display = 'none';
+    linkOutput.style.display = linkText.textContent ? 'block' : 'none';
+});
+
+/* Toggle audio */
+toggleAudioBtn.addEventListener('click', ()=>{
+    if(audioPlaying){
+        ambientAudio.pause();
+        toggleAudioBtn.textContent = '🔇';
+        audioPlaying = false;
+    } else {
+        ambientAudio.play().catch(()=>{/* autoplay may fail without interaction */});
+        toggleAudioBtn.textContent = '🔊';
+        audioPlaying = true;
+    }
+});
+
+/* Read params on load to auto-show letter if link has params */
+function readParamsAndMaybeShow(){
+    const params = new URLSearchParams(window.location.search);
+    const from = params.get('from');
+    const to = params.get('to');
+    const num = params.get('num');
+    if(from && to){
+        // params may be encoded
+        try {
+            const decodedFrom = decodeURIComponent(from);
+            const decodedTo = decodeURIComponent(to);
+            showLetterPage(decodedFrom, decodedTo, num ? decodeURIComponent(num) : '');
+        } catch (e){
+            showLetterPage(from, to, num || '');
+        }
+    }
+}
+
+/* Show letter page */
+function showLetterPage(from, to, number){
+    // prepare UI
+    letterArea.style.display = 'block';
+    linkOutput.style.display = 'none';
+    // set title
+    letterTitle.textContent = `From ${from} → ${to}`;
+    // generate letter text
+    const letterText = generateFriendMessage(from, to);
+    typewriterText(letterContent, letterText, 20, ()=>{
+        // after typing finished show reply button if number provided
+        if(number){
+            replyBtn.style.display = 'inline-block';
+            // prepare wa.me number: remove non-digits
+            const digits = number.replace(/\D+/g,'');
+            replyBtn.onclick = function(){
+                const replyMessage = encodeURIComponent(`Hi ${from}, I just read your message — thank you! 💫`);
+                // use wa.me with digits (no plus)
+                window.open(`https://wa.me/${digits}?text=${replyMessage}`, '_blank');
+            };
+        } else {
+            replyBtn.style.display = 'none';
+            replyBtn.onclick = null;
+        }
+    });
+
+    // attempt to play audio once user interacts or on preview
+    ambientAudio.play().then(()=>{ audioPlaying = true; toggleAudioBtn.textContent = '🔊'; }).catch(()=>{ /* ok */ });
+}
+
+/* init */
+readParamsAndMaybeShow();
+
+/* Accessibility: when the page receives focus by keyboard, ensure audio can be toggled */
+document.addEventListener('keydown', (e)=>{
+    if(e.key === 'm' || e.key === 'M'){
+        toggleAudioBtn.click();
+    }
+});
+</script>
+</body>
+  </html>
